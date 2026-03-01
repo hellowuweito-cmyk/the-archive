@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE ARCHIVE — A record of completed works from the hands of Wu Wei.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0ece4;
+    --ink: #1a1814;
+    --ink-light: #6b6760;
+    --ink-faint: #a09d99;
+    --rule: #c8c4bc;
+    --plate-bg: #ece8e0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  body {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 48px 120px;
+  }
+
+  header {
+    padding: 80px 0 60px;
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 72px;
+  }
+
+  .title-main {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 300;
+    font-size: clamp(2.6rem, 6vw, 4.8rem);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .title-sub {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    color: var(--ink-light);
+    text-transform: uppercase;
+  }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 72px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nav-count {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .nav-filter {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .nav-filter li {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-light);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .nav-filter li:hover, .nav-filter li.active { color: var(--ink); }
+  .nav-filter li.active { text-decoration: underline; text-underline-offset: 3px; }
+
+  .works-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 64px 48px;
+  }
+
+  .plate { cursor: pointer; }
+
+  .plate-image-wrap {
+    position: relative;
+    width: 100%;
+    padding-bottom: 100%;
+    overflow: hidden;
+    background: var(--plate-bg);
+    border: 1px solid var(--rule);
+    margin-bottom: 16px;
+  }
+
+  .plate-image-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.92;
+    transition: transform 0.6s ease, opacity 0.4s ease;
+    display: block;
+  }
+
+  .plate:hover .plate-image-wrap img { opacity: 1; }
+
+  .plate-no {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    z-index: 2;
+  }
+
+  .plate-meta { padding: 0 2px; }
+
+  .plate-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .plate-details {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-light);
+    line-height: 1.8;
+    text-transform: uppercase;
+  }
+
+  .plate-status {
+    display: inline-block;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 8px;
+    padding-bottom: 1px;
+    border-bottom: 1px solid currentColor;
+  }
+
+  .status-available { color: var(--ink); }
+
+  .plate.expanded .plate-image-wrap img { transform: scale(1.02); opacity: 1; }
+
+  .plate-expanded-info {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.5s ease, opacity 0.4s ease 0.1s;
+  }
+
+  .plate.expanded .plate-expanded-info {
+    max-height: 300px;
+    opacity: 1;
+    margin-top: 16px;
+  }
+
+  .expanded-inner { padding: 16px 0 0; border-top: 1px solid var(--rule); }
+
+  .expanded-desc {
+    font-size: 0.82rem;
+    line-height: 1.75;
+    color: var(--ink);
+    margin-bottom: 14px;
+    font-style: italic;
+  }
+
+  .expanded-price {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+  }
+
+  .expanded-inquiry {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+
+  .loading-state, .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 80px 0;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    line-height: 2;
+  }
+
+  .no-image-placeholder {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .no-image-placeholder span {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem; letter-spacing: 0.1em; color: var(--ink-faint);
+  }
+
+  /* Admin toggle — invisible until hovered */
+  .admin-toggle {
+    position: fixed;
+    bottom: 18px; right: 20px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.45rem; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: transparent; background: none; border: none;
+    padding: 8px; cursor: default;
+    transition: color 0.4s; user-select: none;
+  }
+  .admin-toggle:hover { color: var(--ink-faint); cursor: pointer; }
+
+  /* Password overlay */
+  .password-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(240,236,228,0.98); z-index: 200;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 24px;
+  }
+  .password-overlay.open { display: flex; }
+
+  .password-label {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--ink-light);
+  }
+
+  .password-input {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 1.2rem; background: transparent;
+    border: none; border-bottom: 1px solid var(--ink);
+    padding: 6px 0; color: var(--ink); outline: none;
+    width: 220px; text-align: center; letter-spacing: 0.2em; border-radius: 0;
+  }
+
+  .password-error {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .password-error.visible { opacity: 1; }
+
+  .password-cancel {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.58rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-faint);
+    background: none; border: none; cursor: pointer; margin-top: 4px;
+  }
+
+  /* Admin overlay */
+  .admin-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(240,236,228,0.97); z-index: 100;
+    overflow-y: auto; padding: 64px 48px;
+  }
+  .admin-overlay.open { display: block; }
+
+  .admin-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 48px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule); max-width: 600px;
+  }
+
+  .admin-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.5rem; font-weight: 300;
+    letter-spacing: 0.2em; text-transform: uppercase;
+  }
+
+  .admin-close {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-light);
+    cursor: pointer; background: none; border: none;
+  }
+
+  /* JSONBin setup */
+  .jsonbin-setup {
+    max-width: 600px; margin-bottom: 48px;
+    padding: 20px 24px; border: 1px solid var(--rule);
+    background: var(--plate-bg);
+  }
+
+  .jsonbin-setup-label {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-light);
+    margin-bottom: 8px; display: block;
+  }
+
+  .jsonbin-note {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.58rem; letter-spacing: 0.06em;
+    color: var(--ink-faint); margin-bottom: 12px; line-height: 1.8;
+  }
+
+  .jsonbin-input {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.62rem; background: transparent;
+    border: none; border-bottom: 1px solid var(--rule);
+    padding: 6px 0; color: var(--ink); outline: none;
+    width: 100%; transition: border-color 0.2s; border-radius: 0;
+  }
+  .jsonbin-input:focus { border-color: var(--ink); }
+
+  .jsonbin-save-btn {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem; letter-spacing: 0.12em;
+    text-transform: uppercase; background: var(--ink);
+    color: var(--bg); border: none; padding: 8px 20px;
+    cursor: pointer; margin-top: 12px; transition: opacity 0.2s;
+  }
+  .jsonbin-save-btn:hover { opacity: 0.8; }
+
+  .admin-form { max-width: 600px; display: grid; gap: 24px; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  .form-label {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-light);
+  }
+
+  .form-input, .form-select, .form-textarea {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 0.9rem; background: transparent;
+    border: none; border-bottom: 1px solid var(--rule);
+    padding: 6px 0; color: var(--ink); outline: none;
+    transition: border-color 0.2s; width: 100%;
+    border-radius: 0; -webkit-appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--ink); }
+  .form-textarea { resize: vertical; min-height: 80px; }
+
+  .form-submit {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    text-transform: uppercase; background: var(--ink);
+    color: var(--bg); border: none; padding: 14px 32px;
+    cursor: pointer; width: fit-content; transition: opacity 0.2s;
+  }
+  .form-submit:hover { opacity: 0.8; }
+  .form-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .form-msg {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.62rem; letter-spacing: 0.1em;
+    text-transform: uppercase; display: none;
+  }
+  .form-msg.error { color: var(--ink); display: none; }
+  .form-msg.success { color: var(--ink-light); display: none; }
+  .form-msg.visible { display: inline-block; }
+
+  .admin-works-list {
+    margin-top: 64px; max-width: 600px;
+    border-top: 1px solid var(--rule); padding-top: 32px;
+  }
+
+  .admin-works-title {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--ink-light); margin-bottom: 24px;
+  }
+
+  .admin-work-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--rule);
+  }
+
+  .admin-work-name { font-style: italic; font-size: 0.9rem; }
+
+  .admin-work-remove {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.58rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-faint);
+    cursor: pointer; background: none; border: none; transition: color 0.2s;
+  }
+  .admin-work-remove:hover { color: var(--ink); }
+
+  footer {
+    margin-top: 100px; padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+
+  .footer-text {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem; letter-spacing: 0.1em;
+    color: var(--ink-faint); text-transform: uppercase;
+  }
+
+  @media (max-width: 700px) {
+    body { padding: 0 24px 80px; }
+    .works-grid { grid-template-columns: repeat(2, 1fr); gap: 40px 24px; }
+    header { padding: 48px 0 40px; }
+    nav { flex-direction: column; gap: 16px; }
+    .admin-overlay { padding: 40px 24px; }
+  }
+
+  @media (max-width: 440px) {
+    .works-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="title-main">The Archive</h1>
+  <p class="title-sub">A record of completed works from the hands of Wu Wei.</p>
+</header>
+
+<nav>
+  <span class="nav-count" id="work-count">— works</span>
+  <ul class="nav-filter">
+    <li class="active" data-filter="all">All</li>
+    <li data-filter="Available">Available</li>
+  </ul>
+</nav>
+
+<main>
+  <div class="works-grid" id="works-grid">
+    <div class="loading-state">Loading archive…</div>
+  </div>
+</main>
+
+<footer>
+  <span class="footer-text">The Archive</span>
+  <span class="footer-text">
+    <a href="https://www.instagram.com/wuweito/" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px solid var(--ink-faint);padding-bottom:1px;">Inquiries via Instagram DM</a>
+  </span>
+</footer>
+
+<button class="admin-toggle" id="admin-toggle">Edit Archive</button>
+
+<div class="password-overlay" id="password-overlay">
+  <span class="password-label">Enter password to edit</span>
+  <input class="password-input" type="password" id="password-input" autocomplete="off">
+  <span class="password-error" id="password-error">Incorrect password</span>
+  <button class="password-cancel" id="password-cancel">Cancel</button>
+</div>
+
+<div class="admin-overlay" id="admin-overlay">
+  <div class="admin-header">
+    <span class="admin-title">Archive Editor</span>
+    <button class="admin-close" id="admin-close">Close</button>
+  </div>
+
+  <div class="jsonbin-setup" id="jsonbin-setup">
+    <span class="jsonbin-setup-label">JSONBin Configuration</span>
+    <p class="jsonbin-note">Paste your JSONBin Bin ID and Master Key below. One-time setup only.</p>
+    <div style="display:grid;gap:12px;">
+      <div>
+        <div class="jsonbin-setup-label" style="margin-bottom:4px;">Bin ID</div>
+        <input class="jsonbin-input" type="text" id="bin-id-input" placeholder="e.g. 64a1b2c3d4e5f6a7b8c9d0e1">
+      </div>
+      <div>
+        <div class="jsonbin-setup-label" style="margin-bottom:4px;">Master Key</div>
+        <input class="jsonbin-input" type="text" id="master-key-input" placeholder="$2a$10$…">
+      </div>
+    </div>
+    <button class="jsonbin-save-btn" id="jsonbin-save-btn">Save & Connect</button>
+    <span id="jsonbin-confirm" style="font-family:'Courier Prime',monospace;font-size:0.58rem;letter-spacing:0.1em;color:var(--ink-faint);margin-left:12px;display:none;">Connected.</span>
+  </div>
+
+  <form class="admin-form" id="add-work-form" autocomplete="off">
+    <div class="form-group">
+      <label class="form-label">Image URL <span style="font-size:0.55rem;color:var(--ink-faint);">(Cloudinary)</span></label>
+      <input class="form-input" type="text" id="f-image-url" placeholder="https://res.cloudinary.com/…">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input class="form-input" type="text" id="f-title" placeholder="Work title">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Year</label>
+      <input class="form-input" type="text" id="f-year" placeholder="2024">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Material</label>
+      <input class="form-input" type="text" id="f-material" placeholder="e.g. Stoneware, iron glaze">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Dimensions</label>
+      <input class="form-input" type="text" id="f-dimensions" placeholder="e.g. H. 24 cm">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="f-description" placeholder="Brief note on the work..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Price</label>
+      <input class="form-input" type="text" id="f-price" placeholder="e.g. €380">
+    </div>
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+      <button type="submit" class="form-submit" id="form-submit-btn">Add to Archive</button>
+      <span class="form-msg error" id="form-error"></span>
+      <span class="form-msg success" id="form-success">Work added.</span>
+    </div>
+  </form>
+
+  <div class="admin-works-list">
+    <div class="admin-works-title">Works in Archive</div>
+    <div id="admin-list"></div>
+  </div>
+</div>
+
+<script>
+  var ADMIN_PASSWORD = 'wuwei2024';
+  var BIN_ID_KEY = 'archive_bin_id';
+  var MASTER_KEY_KEY = 'archive_master_key';
+  var works = [];
+  var activeFilter = 'all';
+
+  function getBinId() { return '69a47c34d0ea881f40e52b2f'; }
+  function getMasterKey() { return '$2a$10$nayge7gUGGoX8zfErKHfHOaa1C/B4NsPZ5eXw6ndLt50cLCQnwsCC'; }
+  function saveCreds(binId, masterKey) {}
+
+  // ── LOAD FROM JSONBIN ──
+  function loadWorks() {
+    var binId = getBinId();
+    if (!binId) {
+      document.getElementById('works-grid').innerHTML = '<div class="empty-state">Not connected yet.<br>Open the editor to set up.</div>';
+      document.getElementById('work-count').textContent = '0 works';
+      return;
+    }
+    document.getElementById('works-grid').innerHTML = '<div class="loading-state">Loading archive…</div>';
+    fetch('https://api.jsonbin.io/v3/b/' + binId + '/latest', {
+      headers: { 'X-Master-Key': getMasterKey() }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      works = (data.record && Array.isArray(data.record)) ? data.record : [];
+      render();
+    })
+    .catch(function() {
+      document.getElementById('works-grid').innerHTML = '<div class="empty-state">Could not load archive.<br>Check your credentials.</div>';
+      document.getElementById('work-count').textContent = '0 works';
+    });
+  }
+
+  // ── SAVE ALL WORKS TO JSONBIN ──
+  function saveWorks(callback) {
+    var binId = getBinId();
+    var masterKey = getMasterKey();
+    if (!binId || !masterKey) return;
+    fetch('https://api.jsonbin.io/v3/b/' + binId, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': masterKey
+      },
+      body: JSON.stringify(works)
+    })
+    .then(function(r) { return r.json(); })
+    .then(function() { if (callback) callback(true); })
+    .catch(function() { if (callback) callback(false); });
+  }
+
+  // ── RENDER ──
+  function render() {
+    var grid = document.getElementById('works-grid');
+    var filtered = activeFilter === 'all' ? works : works.filter(function(w){ return w.status === activeFilter; });
+    document.getElementById('work-count').textContent = works.length + ' work' + (works.length !== 1 ? 's' : '');
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="empty-state">' + (works.length === 0 ? 'No works recorded yet.' : 'No works match this filter.') + '</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(function(w, i) {
+      var imgHtml = w.image
+        ? '<img src="' + escHtml(w.image) + '" alt="' + escHtml(w.title) + '" loading="lazy">'
+        : '<div class="no-image-placeholder"><span>No Image</span></div>';
+      var details = '';
+      if (w.year) details += escHtml(w.year) + '<br>';
+      if (w.material) details += escHtml(w.material) + '<br>';
+      if (w.dimensions) details += escHtml(w.dimensions);
+
+      return '<article class="plate" data-id="' + escHtml(w.id) + '">' +
+        '<div class="plate-image-wrap"><span class="plate-no">Pl. ' + pad(i+1) + '</span>' + imgHtml + '</div>' +
+        '<div class="plate-meta">' +
+          '<h2 class="plate-title">' + escHtml(w.title) + '</h2>' +
+          '<div class="plate-details">' + details + '</div>' +
+          '<span class="plate-status status-available">Available</span>' +
+        '</div>' +
+        '<div class="plate-expanded-info"><div class="expanded-inner">' +
+          (w.description ? '<p class="expanded-desc">' + escHtml(w.description) + '</p>' : '') +
+          (w.price ? '<div class="expanded-price">' + escHtml(w.price) + '</div>' : '') +
+          '<div class="expanded-inquiry"><a href="https://www.instagram.com/wuweito/" target="_blank" style="color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px;">Inquiries via Instagram DM.</a></div>' +
+        '</div></div>' +
+      '</article>';
+    }).join('');
+
+    grid.querySelectorAll('.plate').forEach(function(el) {
+      el.addEventListener('click', function() {
+        var isExpanded = el.classList.contains('expanded');
+        grid.querySelectorAll('.plate.expanded').forEach(function(p){ p.classList.remove('expanded'); });
+        if (!isExpanded) el.classList.add('expanded');
+      });
+    });
+  }
+
+  // ── FILTERS ──
+  document.querySelectorAll('.nav-filter li').forEach(function(li) {
+    li.addEventListener('click', function() {
+      document.querySelectorAll('.nav-filter li').forEach(function(l){ l.classList.remove('active'); });
+      li.classList.add('active');
+      activeFilter = li.dataset.filter;
+      render();
+    });
+  });
+
+  // ── JSONBIN SETUP ──
+  document.getElementById('jsonbin-save-btn').addEventListener('click', function() {
+    var binId = document.getElementById('bin-id-input').value.trim();
+    var masterKey = document.getElementById('master-key-input').value.trim();
+    if (!binId || !masterKey) return;
+    saveCreds(binId, masterKey);
+    var c = document.getElementById('jsonbin-confirm');
+    c.style.display = 'inline';
+    setTimeout(function(){ c.style.display = 'none'; }, 2500);
+    loadWorks();
+  });
+
+  // ── ADD WORK ──
+  document.getElementById('add-work-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var errorEl = document.getElementById('form-error');
+    var successEl = document.getElementById('form-success');
+    var submitBtn = document.getElementById('form-submit-btn');
+    var title = document.getElementById('f-title').value.trim();
+
+    errorEl.classList.remove('visible');
+    successEl.classList.remove('visible');
+
+    if (!title) {
+      errorEl.textContent = 'Title is required';
+      errorEl.classList.add('visible');
+      document.getElementById('f-title').focus();
+      return;
+    }
+
+    if (!getBinId()) {
+      errorEl.textContent = 'Paste your Bin ID and Key above first';
+      errorEl.classList.add('visible');
+      return;
+    }
+
+    var work = {
+      id: Date.now().toString(),
+      title: title,
+      year: document.getElementById('f-year').value.trim(),
+      material: document.getElementById('f-material').value.trim(),
+      dimensions: document.getElementById('f-dimensions').value.trim(),
+      description: document.getElementById('f-description').value.trim(),
+      price: document.getElementById('f-price').value.trim(),
+      status: 'Available',
+      image: document.getElementById('f-image-url').value.trim()
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving…';
+    works.unshift(work);
+
+    saveWorks(function(ok) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Add to Archive';
+      if (ok) {
+        render();
+        renderAdminList();
+        e.target.reset();
+        successEl.classList.add('visible');
+        setTimeout(function(){ successEl.classList.remove('visible'); }, 3000);
+      } else {
+        works.shift();
+        errorEl.textContent = 'Connection error. Try again.';
+        errorEl.classList.add('visible');
+      }
+    });
+  });
+
+  // ── ADMIN LIST ──
+  function renderAdminList() {
+    var list = document.getElementById('admin-list');
+    if (works.length === 0) {
+      list.innerHTML = '<div style="font-family:\'Courier Prime\',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--ink-faint);padding:16px 0;">Archive is empty.</div>';
+      return;
+    }
+    list.innerHTML = works.map(function(w) {
+      return '<div class="admin-work-item">' +
+        '<span class="admin-work-name">' + escHtml(w.title) +
+          (w.year ? ' <span style="font-style:normal;font-family:\'Courier Prime\',monospace;font-size:0.58rem;color:var(--ink-faint);">' + escHtml(w.year) + '</span>' : '') +
+        '</span>' +
+        '<button class="admin-work-remove" data-id="' + escHtml(w.id) + '">Remove</button>' +
+      '</div>';
+    }).join('');
+
+    list.querySelectorAll('.admin-work-remove').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var id = btn.getAttribute('data-id');
+        btn.textContent = '…'; btn.disabled = true;
+        works = works.filter(function(w){ return w.id !== id; });
+        saveWorks(function(ok) {
+          if (ok) { render(); renderAdminList(); }
+          else {
+            btn.textContent = 'Remove'; btn.disabled = false;
+          }
+        });
+      });
+    });
+  }
+
+  // ── PASSWORD ──
+  document.getElementById('admin-toggle').addEventListener('click', function() {
+    document.getElementById('password-overlay').classList.add('open');
+    document.getElementById('password-input').value = '';
+    document.getElementById('password-error').classList.remove('visible');
+    setTimeout(function(){ document.getElementById('password-input').focus(); }, 100);
+  });
+
+  document.getElementById('password-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') checkPassword();
+  });
+
+  document.getElementById('password-cancel').addEventListener('click', function() {
+    document.getElementById('password-overlay').classList.remove('open');
+  });
+
+  function checkPassword() {
+    if (document.getElementById('password-input').value === ADMIN_PASSWORD) {
+      document.getElementById('password-overlay').classList.remove('open');
+      document.getElementById('admin-overlay').classList.add('open');
+      var binId = getBinId();
+      var masterKey = getMasterKey();
+      if (binId) document.getElementById('bin-id-input').value = binId;
+      if (masterKey) document.getElementById('master-key-input').value = masterKey;
+      renderAdminList();
+    } else {
+      document.getElementById('password-error').classList.add('visible');
+      document.getElementById('password-input').value = '';
+      document.getElementById('password-input').focus();
+    }
+  }
+
+  document.getElementById('admin-close').addEventListener('click', function() {
+    document.getElementById('admin-overlay').classList.remove('open');
+  });
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  loadWorks();
+</script>
+</body>
+</html>
